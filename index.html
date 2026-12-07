@@ -111,26 +111,7 @@ b.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{const i=+o.dataset.i,ok=i==
 $("#fb").innerHTML=`<div class="exp">${ok?"✅ Correct! ":"❌ Not quite. "}${q[4]}</div><div class="row" style="margin-top:10px"><button id="nx">${qi+1<pool.length?"Next ➡️":"Finish 🏁"}</button></div>`;$("#nx").onclick=()=>{qi++;showQ()}})}
 function startC(t){fcL=sh(T.flatMap((x,i)=>(t<0||t==i)?x.k.map(k=>[x.n,k[0],k[1]]):[]));fcI=0;showC()}
 function showC(){const c=fcL[fcI];$("#cb").innerHTML=`<div class="fc" id="fc"><div class="fi"><div class="face front"><div><small style="color:var(--mut)">${c[0]}</small><br>${c[1]}<br><small style="color:var(--mut)">tap to flip 👆</small></div></div><div class="face back">${c[2]}</div></div></div><p style="text-align:center;color:var(--mut)">${fcI+1} / ${fcL.length}</p><div class="row"><button id="pv">⬅️ Prev</button><button id="sf">🔀 Shuffle</button><button id="nc">Next ➡️</button></div>`;
-$("#fc").onclick=()=>$("#fc").classList.toggle("flip");$("#pv").onclick=()=>{fcI=(fcI-1+fcL.length)%fcL.length;showC()};$("#nc").onclick=()=>{fcI=(fcI+1)%fcL.length;showC();xp+=1;hud()};$("#sf").onclick=()=>{fcL=sh(fcL);fcI=0;showC()}}
-chips("#qc",t=>{cur=t;startQ(t)});chips("#cc",startC);let prof=null,tm=0;cur=-1;startQ(-1);startC(-1);hud();
-async function H(p,s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
-const REC=location.hash.includes("type=recovery");const SB=supabase.createClient("https://tirtxvubcbuztcbqchxs.supabase.co","sb_publishable_kzpuNklWnwyaIIPFc1uU-g_LAG6MGAF");
-async function loadProfile(user){let q=await SB.from("profiles").select("*").eq("id",user.id).maybeSingle();if(q.error)throw q.error;let data=q.data;
-if(!data){const nick=(user.user_metadata&&user.user_metadata.nick)||user.email.split("@")[0];
-let r=await SB.from("profiles").insert({id:user.id,nick,xp:0,best:0}).select().single();
-if(r.error&&r.error.code=="23505")r=await SB.from("profiles").insert({id:user.id,nick:nick+Math.floor(Math.random()*1000),xp:0,best:0}).select().single();
-if(r.error)throw r.error;data=r.data}return data}
-function save(){if(!prof||prof.guest)return;clearTimeout(tm);tm=setTimeout(()=>{prof.xp=xp;prof.best=Math.max(prof.best||0,st);SB.from("profiles").update({xp:prof.xp,best:prof.best}).eq("id",prof.id).then(()=>{})},600)}
-function enter(p){prof=p;xp=p.xp||0;st=0;$("#gate").classList.add("hide");$("#who").textContent="👤 "+p.nick;$("#who").classList.remove("hide");$("#lo").classList.remove("hide");hud()}
-function esc(t){return String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")}
-async function loadBoard(){const el=$("#board");
-if(!prof||prof.guest){el.innerHTML='<div class="q"><p class="big">🏆</p><h2 style="text-align:center">Log in to see the leaderboard</h2></div>';return}
-el.innerHTML='<div class="q">Loading…</div>';
-const {data,error}=await SB.from("profiles").select("id,nick,xp,hidden").or("hidden.eq.false,id.eq."+prof.id).order("xp",{ascending:false}).limit(20);
-if(error){el.innerHTML='<div class="q">Error: '+esc(error.message)+'</div>';return}
-const hid=!!prof.hidden;
-el.innerHTML='<div class="q"><h2>🏆 Top players</h2><button id="pv" style="width:100%;margin:4px 0 8px">'+(hid?'🙈 Hidden from board · tap to show me':'👁️ Visible on board · tap to hide me')+'</button>'+data.map((r,i)=>'<div style="display:flex;justify-content:space-between;padding:8px 12px;margin:6px 0;border-radius:12px;'+(r.id==prof.id?'background:var(--pri);color:#fff':'background:var(--line)')+'"><span>'+(i<3?["🥇","🥈","🥉"][i]:(i+1)+".")+" "+esc(r.nick)+(r.id==prof.id&&hid?" (only you see this)":"")+'</span><b>'+r.xp+' XP</b></div>').join("")+'</div>';
-$("#pv").onclick=async()=>{$("#pv").disabled=true;const {error}=await SB.from("profiles").update({hidden:!hid}).eq("id",prof.id);if(error){el.innerHTML='<div class="q">Error: '+esc(error.message)+'<br>Did you run the SQL for the hidden column?</div>';return}prof.hidden=!hid;loadBoard()}}
+$("#fc").onclick=()=>$("#fc").classList.toggle("flip");$("#pv").onclick=async()=>{const b=$("#pv");b.disabled=true;b.textContent="Saving…";const {data:u,error}=await SB.from("profiles").update({hidden:!hid}).eq("id",prof.id).select("id,hidden");if(error||!u||!u.length){el.innerHTML='<div class="q">Could not save: '+esc(error?error.message:"no row was updated (permission blocked)")+'<br><br>Tap Board again to retry.</div>';return}prof.hidden=u[0].hidden;loadBoard()}}
 document.querySelector('nav button[data-t="board"]').addEventListener("click",()=>{clearTimeout(tm);if(prof&&!prof.guest){prof.xp=xp;prof.best=Math.max(prof.best||0,st);SB.from("profiles").update({xp:prof.xp,best:prof.best}).eq("id",prof.id).then(loadBoard)}else loadBoard()});
 $("#lo").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}location.reload()};
 (async()=>{let mode="login";const gm=$("#gm");
