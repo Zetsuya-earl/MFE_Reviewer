@@ -30,6 +30,7 @@ button.on{background:var(--pri);color:#fff}
 code{background:var(--line);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;color:var(--ink)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .chips button{padding:4px 10px;font-size:.85rem;border-radius:999px;box-shadow:2px 2px 0 var(--sh)}
+.qsettings{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 12px}.qsettings label{font-weight:700}.qsettings select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:7px}
 .q{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--sh)}
 .q h2{font-size:1.15rem;margin:6px 0 12px}
 .tag{font-size:.8rem;font-weight:700;color:var(--pri)}
@@ -52,7 +53,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;font-family:ui-mon
 <div class="bar"><i id="pb"></i></div></header>
 <nav><button class="on" data-t="learn">📚 Learn</button><button data-t="quiz">🎮 Quiz</button><button data-t="cards">🃏 Cards</button><button data-t="board">🏆 Board</button></nav>
 <section id="learn" class="grid"></section>
-<section id="quiz" class="hide"><div class="chips" id="qc"></div><div id="qb"></div></section>
+<section id="quiz" class="hide"><div class="qsettings"><label for="difficulty">Difficulty:</label><select id="difficulty"><option value="easy">🟢 Easy</option><option value="medium" selected>🟡 Medium</option><option value="hard">🔴 Hard</option></select><span class="sub">Fresh questions generated as you play.</span></div><div class="chips" id="qc"></div><div id="qb"></div></section>
 <section id="cards" class="hide"><div class="chips" id="cc"></div><div id="cb"></div></section>
 <section id="board" class="hide"></section>
 </div>
@@ -98,18 +99,98 @@ const Q=[
 [9,"Population 10,000 and 50 seats. The standard divisor is…",["50","200","500","5000"],1,"10,000 ÷ 50 = 200."],
 [9,"A candidate who wins every head-to-head matchup is the…",["Borda winner","Plurality winner","Condorcet winner","Hamilton winner"],2,"That is the definition of a Condorcet winner."]
 ];
-const $=s=>document.querySelector(s);let xp=0,st=0,best=0,cur=null,pool=[],qi=0,done=0,right=0,fcT=-1,fcI=0,fcL=[];
+const $=s=>document.querySelector(s);let xp=0,st=0,best=0,cur=-1,pool=[],qi=0,done=0,right=0,fcT=-1,fcI=0,fcL=[],difficulty="medium",seenQuestions=new Set(),quizTotal=0;
 function hud(){save();$("#xp").textContent=xp;$("#st").textContent=st;$("#lv").textContent=1+Math.floor(xp/100);$("#pb").style.width=(xp%100)+"%"}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));["learn","quiz","cards","board"].forEach(i=>$("#"+i).classList.toggle("hide",i!=b.dataset.t))});
 const V=[["patterns in nature mathematics","fractals explained"],["fibonacci sequence golden ratio","golden ratio explained"],["inductive vs deductive reasoning","counterexample logic math"],["arithmetic and geometric sequences and series","sum of arithmetic series"],["polya four steps problem solving","problem solving strategies math"],["types of sampling methods","slovin formula sample size"],["levels of measurement nominal ordinal interval ratio","data presentation textual tabular graphical"],["simple probability basics","z-score and z-table explained"],["simple and compound interest","compound interest formula"],["voting methods plurality borda condorcet","apportionment hamilton jefferson webster"]];
 $("#learn").innerHTML=T.map((t,ti)=>`<div class="topic"><h3><span class="e" style="background:${t.c}">${t.e}</span>${t.n}</h3><dl>${t.k.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl><div class="vids"><b>▶️ Watch &amp; learn</b>${V[ti].map(q=>`<a class="vid" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">${q}</a>`).join("")}</div></div>`).join("");
 function chips(el,fn){const h=document.createElement("div");$(el).innerHTML="";const all=["All",...T.map(t=>t.e+" "+t.n)];all.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{[...$(el).children].forEach(c=>c.classList.remove("on"));b.classList.add("on");fn(i-1)};if(!i)b.classList.add("on");$(el).appendChild(b)})}
 function sh(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-function startQ(t){pool=sh(Q.filter(q=>t<0||q[0]==t));qi=0;done=0;right=0;showQ()}
-function showQ(){const b=$("#qb");if(qi>=pool.length){const p=Math.round(100*right/pool.length);b.innerHTML=`<div class="q"><p class="big">${p>=80?"🏆":p>=50?"💪":"📖"}</p><h2 style="text-align:center">${right}/${pool.length} correct (${p}%)</h2><p style="text-align:center;color:var(--mut)">${p>=80?"Boss level unlocked. Nice!":"Review the Learn tab and try again."}</p><div class="row"><button id="again">Play again 🔁</button></div></div>`;$("#again").onclick=()=>startQ(cur);return}
-const q=pool[qi];b.innerHTML=`<div class="q"><span class="tag">${T[q[0]].e} ${T[q[0]].n} · Q${qi+1}/${pool.length}</span><h2>${q[1]}</h2>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div></div>`;
-b.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{const i=+o.dataset.i,ok=i==q[3];b.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j==q[3])x.classList.add("ok")});if(ok){right++;st++;xp+=10+Math.min(st,5)*2}else{o.classList.add("bad");st=0}hud();
-$("#fb").innerHTML=`<div class="exp">${ok?"✅ Correct! ":"❌ Not quite. "}${q[4]}</div><div class="row" style="margin-top:10px"><button id="nx">${qi+1<pool.length?"Next ➡️":"Finish 🏁"}</button></div>`;$("#nx").onclick=()=>{qi++;showQ()}})}
+function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function makeQ(topic,question,options,answer,explain){
+ const opts=sh(options.map((v,i)=>({v:String(v),correct:i===answer})));
+ return [topic,question,opts.map(x=>x.v),opts.findIndex(x=>x.correct),explain]
+}
+function numQ(topic,question,answer,explain,wrong){
+ return makeQ(topic,question,[answer,...wrong],0,explain)
+}
+function generateQ(t){
+ const hard=difficulty==="hard",easy=difficulty==="easy";
+ switch(t){
+ case 0:{
+  const a=[
+   ["A shape that can be divided into matching halves demonstrates…",["Symmetry","Probability","Apportionment","Interest"],0,"Symmetry means matching parts across a line or around a point."],
+   ["A pattern that repeats at smaller and smaller scales is a…",["Fractal","Sample","Series","Histogram"],0,"Fractals show self-similarity at different scales."],
+   ["Shapes covering a flat surface without gaps or overlaps form a…",["Tessellation","Spiral","Z-score","Sequence"],0,"Tessellations tile a plane without gaps or overlaps."],
+   ["Which is an example of a spiral pattern in nature?",["A snail shell","A bar graph","A checkerboard","A thermometer"],0,"Many shells and natural growth patterns display spirals."]
+  ][ri(0,3)];return makeQ(t,a[0],a[1],a[2],a[3])
+ }
+ case 1:
+  if(ri(0,1)===0){let a=ri(1,hard?30:10),b=ri(1,hard?30:10),v=a+b;return numQ(t,`In a Fibonacci-style sequence, the previous terms are ${a} and ${b}. What is next?`,v,`${a} + ${b} = ${v}.`,[v+1,Math.max(0,v-2),v+3])}
+  return makeQ(t,"The approximate value of the golden ratio φ is…",["1.414","1.618","2.718","3.142"],1,"φ = (1 + √5) / 2 ≈ 1.618.")
+ case 2:
+  return ri(0,1) ? makeQ(t,"A conclusion drawn from general premises using a valid logical form is…",["Deductive reasoning","Inductive reasoning","Convenience sampling","A counterexample"],0,"Deductive reasoning moves from general premises to a specific conclusion.") : makeQ(t,"After observing many examples, you form a general rule. This is…",["Inductive reasoning","Deductive reasoning","A proof by definition","A census"],0,"Inductive reasoning moves from specific observations to a general conclusion.")
+ case 3:{
+  let type=ri(0,2);
+  if(type===0){let a=ri(1,12),d=ri(2,hard?15:6),k=ri(4,hard?20:10),v=a+(k-1)*d;return numQ(t,`An arithmetic sequence starts at ${a} and has common difference ${d}. Find a${k}.`,v,`aₙ = a₁ + (n−1)d = ${a} + (${k}−1)(${d}) = ${v}.`,[v+d,v-d,v+2])}
+  if(type===1){let a=ri(1,5),r=ri(2,3),k=ri(3,hard?8:5),v=a*r**(k-1);return numQ(t,`A geometric sequence starts at ${a} with common ratio ${r}. Find a${k}.`,v,`aₙ = a₁rⁿ⁻¹ = ${a} × ${r}^${k-1} = ${v}.`,[v+r,v-r,v+a])}
+  let n=ri(5,hard?100:30),v=n*(n+1)/2;return numQ(t,`Find 1 + 2 + 3 + … + ${n}.`,v,`S = n(n+1)/2 = ${n}(${n+1})/2 = ${v}.`,[v+n,v-1,v+10])
+ }
+ case 4:{
+  let x=ri(0,2),qs=["In Polya’s method, what comes after understanding the problem?","Which Polya step involves checking whether your answer makes sense?","Choosing a diagram or working backward belongs to which step?"];
+  let ans=[1,3,1][x],opts=["Understand the problem","Devise a plan","Carry out the plan","Look back"];
+  return makeQ(t,qs[x],opts,ans,["The sequence begins: understand, devise a plan, carry it out, then look back.","Looking back means checking and reflecting on the result.","Drawing a diagram and working backward are planning strategies."][x])
+ }
+ case 5:
+  if(ri(0,1)===0){let N=ri(200,hard?10000:2000),e=easy?.05:hard?.02:.04,v=Math.round(N/(1+N*e*e));return numQ(t,`Using Slovin’s formula, estimate n for N = ${N} and e = ${e}.`,v,`n = N / (1 + Ne²) = ${N} / (1 + ${N}(${e})²) ≈ ${v}.`,[v+ri(5,20),Math.max(1,v-ri(5,20)),Math.round(N*e)])}
+  return makeQ(t,"A researcher randomly selects entire classrooms and surveys everyone in them. This is…",["Cluster sampling","Stratified sampling","Systematic sampling","Convenience sampling"],0,"Cluster sampling selects whole groups; stratified sampling samples from every subgroup.")
+ case 6:{
+  let x=ri(0,3),qs=["Blood type (A, B, AB, O) is which measurement level?","A ranking of contestants is…","Temperature measured in Celsius is…","Weight measured in kilograms is…"];
+  let ex=["Blood types are categories with no inherent order: nominal.","Rankings have order, but differences between ranks are not measured: ordinal.","Celsius has equal intervals but no true zero: interval.","Weight has a meaningful zero, so it is ratio-level data."];
+  return makeQ(t,qs[x],["Nominal","Ordinal","Interval","Ratio"],x,ex[x])
+ }
+ case 7:{
+  let type=ri(0,2);
+  if(type===0){let sides=easy?6:ri(6,20),f=ri(1,sides-1);return makeQ(t,`A fair ${sides}-sided die is rolled. What is the probability of one of ${f} favorable faces?`,[`${f}/${sides}`,`${f+1}/${sides}`,`${f}/${sides+1}`,`1/${sides}`],0,`Probability = favorable outcomes / total outcomes = ${f}/${sides}.`)}
+  if(type===1){let mu=ri(40,80),sd=ri(2,10),z=ri(-3,3)||2,x=mu+z*sd;return numQ(t,`Find the z-score when x = ${x}, μ = ${mu}, and σ = ${sd}.`,z,`z = (x − μ) / σ = (${x} − ${mu}) / ${sd} = ${z}.`,[z+1,z-1,z+2])}
+  let arr=Array.from({length:5},()=>ri(1,100)).sort((a,b)=>a-b),v=arr[2];return numQ(t,`Find the median of ${arr.join(", ")}.`,v,`The middle value of the sorted list is ${v}.`,[arr[1],arr[3],v+1])
+ }
+ case 8:{
+  let P=ri(1000,hard?50000:10000),r=ri(2,hard?20:10),n=ri(1,hard?8:3);
+  if(ri(0,1)===0){let v=Math.round(P*r/100*n);return numQ(t,`Find the simple interest on ₱${P.toLocaleString()} at ${r}% for ${n} year(s).`,v,`I = Prt = ${P} × ${r/100} × ${n} = ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+v])}
+  let v=Math.round(P*(1+r/100)**n);return numQ(t,`₱${P.toLocaleString()} is compounded annually at ${r}% for ${n} year(s). Find the final amount.`,v,`A = P(1 + r)ⁿ = ${P}(1 + ${r/100})^${n} ≈ ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+Math.round(P*r/100*n)])
+ }
+ case 9:{
+  let type=ri(0,2);
+  if(type===0){let v=ri(20,200)*2+1,a=Math.floor(v/2)+1;return numQ(t,`There are ${v} voters. What is the minimum number needed for a majority?`,a,`A majority is more than half: at least ${a} votes.`,[a-1,Math.floor(v/2),a+2])}
+  if(type===1){let c=ri(3,hard?15:9),v=c*(c-1)/2;return numQ(t,`How many pairwise matchups are needed for ${c} candidates?`,v,`Number of pairs = n(n−1)/2 = ${c}(${c-1})/2 = ${v}.`,[c*(c-1),c*2,v+c])}
+  return makeQ(t,"A candidate who defeats every other candidate in one-on-one comparisons is called the…",["Condorcet winner","Plurality winner","Borda winner","Hamilton winner"],0,"The Condorcet winner defeats each other candidate in pairwise comparisons.")
+ }
+ }
+}
+function nextGenerated(){
+ let t=cur<0?ri(0,T.length-1):cur,q,key,tries=0;
+ do{q=generateQ(t);key=q[0]+"|"+q[1]+"|"+q[2].join("|");tries++}while(seenQuestions.has(key)&&tries<100);
+ seenQuestions.add(key);return q
+}
+function startQ(t){cur=t;qi=0;done=0;right=0;quizTotal=0;seenQuestions=new Set();pool=[];showQ()}
+function showQ(){
+ const b=$("#qb"),q=nextGenerated(),num=qi+1;pool.push(q);
+ b.innerHTML=`<div class="q"><span class="tag">${T[q[0]].e} ${T[q[0]].n} · ${difficulty.toUpperCase()} · Q${num} · ∞</span><h2>${q[1]}</h2>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div></div>`;
+ b.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{
+  const i=+o.dataset.i,ok=i==q[3];
+  b.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j==q[3])x.classList.add("ok")});
+  if(ok){right++;st++;xp+=10+Math.min(st,5)*2}else{o.classList.add("bad");st=0}
+  quizTotal++;hud();
+  $("#fb").innerHTML=`<div class="exp">${ok?"✅ Correct! ":"❌ Not quite. "}${q[4]}</div><div class="row" style="margin-top:10px"><button id="nx">Next question ➡️</button><button id="end">End quiz 🏁</button></div>`;
+  $("#nx").onclick=()=>{qi++;showQ()};$("#end").onclick=finishQuiz
+ })
+}
+function finishQuiz(){
+ const p=quizTotal?Math.round(100*right/quizTotal):0;
+ $("#qb").innerHTML=`<div class="q"><p class="big">${p>=80?"🏆":p>=50?"💪":"📖"}</p><h2 style="text-align:center">Quiz finished!</h2><h2 style="text-align:center">${right}/${quizTotal} correct (${p}%)</h2><p style="text-align:center;color:var(--mut)">Difficulty: ${difficulty}. Questions answered: ${quizTotal}.</p><div class="row"><button id="again">Start new quiz 🔁</button></div></div>`;
+ $("#again").onclick=()=>startQ(cur)
+}
 function startC(t){fcL=sh(T.flatMap((x,i)=>(t<0||t==i)?x.k.map(k=>[x.n,k[0],k[1]]):[]));fcI=0;showC()}
 function showC(){const c=fcL[fcI];$("#cb").innerHTML=`<div class="fc" id="fc"><div class="fi"><div class="face front"><div><small style="color:var(--mut)">${c[0]}</small><br>${c[1]}<br><small style="color:var(--mut)">tap to flip 👆</small></div></div><div class="face back">${c[2]}</div></div></div><p style="text-align:center;color:var(--mut)">${fcI+1} / ${fcL.length}</p><div class="row"><button id="pv">⬅️ Prev</button><button id="sf">🔀 Shuffle</button><button id="nc">Next ➡️</button></div>`;
 $("#fc").onclick=()=>$("#fc").classList.toggle("flip");$("#pv").onclick=()=>{fcI=(fcI-1+fcL.length)%fcL.length;showC()};$("#nc").onclick=()=>{fcI=(fcI+1)%fcL.length;showC()};$("#sf").onclick=()=>startC(fcT)}
@@ -134,7 +215,7 @@ $("#vis").onclick=async()=>{const b=$("#vis");b.disabled=true;b.textContent="Sav
 const {data:u,error:e2}=await SB.from("profiles").update({hidden:!hid}).eq("id",prof.id).select("id,hidden");
 if(e2||!u||!u.length){el.innerHTML='<div class="q">Could not save: '+esc(e2?e2.message:"no row was updated (permission blocked)")+'<br><br>Tap Board again to retry.</div>';return}
 prof.hidden=u[0].hidden;loadBoard()}}
-chips("#qc",t=>{cur=t;startQ(t)});chips("#cc",t=>{fcT=t;startC(t)});startQ(-1);startC(-1);
+chips("#qc",t=>startQ(t));$("#difficulty").onchange=e=>{difficulty=e.target.value;startQ(cur)};chips("#cc",t=>{fcT=t;startC(t)});startQ(-1);startC(-1);
 document.querySelector('nav button[data-t="board"]').addEventListener("click",()=>{clearTimeout(tm);if(prof&&!prof.guest){prof.xp=xp;prof.best=Math.max(prof.best||0,st);SB.from("profiles").update({xp:prof.xp,best:prof.best}).eq("id",prof.id).then(loadBoard)}else loadBoard()});
 $("#lo").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}location.reload()};
 (async()=>{let mode="login";const gm=$("#gm");
