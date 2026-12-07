@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Quest: Mathematics in the Modern World Review</title>
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b2250;--mut:#6b6488;--pri:#7c4dff;--ok:#1fa971;--bad:#e5484d;--line:#e8dfcf;--sh:#2b2250;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17132b;--card:#241d44;--ink:#f5efff;--mut:#b2a9d6;--pri:#a98bff;--line:#3a3166;--sh:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17132b;--card:#241d44;--ink:#f5efff;--mut:#b2a9d6;--pri:#a98bff;--line:#3a3166;--sh:#000;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+header{text-align:center;padding:10px 0}
+h1{font-size:2rem;margin:0;letter-spacing:-.5px}h1 span{color:var(--pri)}
+.sub{color:var(--mut);margin:4px 0 12px}
+.hud{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;box-shadow:3px 3px 0 var(--sh)}
+.bar{height:10px;background:var(--line);border-radius:9px;margin:12px auto;max-width:360px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a59,#ffc53d,#7c4dff);transition:width .4s}
+nav{display:flex;gap:8px;margin:12px 0;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:1}
+button{font:inherit;font-weight:700;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 var(--sh);transition:transform .08s}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+button.on{background:var(--pri);color:#fff}
+.grid{display:grid;gap:12px}
+.topic{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:14px;box-shadow:4px 4px 0 var(--sh)}
+.topic h3{margin:0 0 8px;font-size:1.15rem}
+.topic .e{display:inline-block;width:38px;height:38px;line-height:38px;text-align:center;border-radius:12px;margin-right:8px;font-size:1.3rem}
+.topic dl{margin:0}.topic dt{font-weight:700;margin-top:8px}.topic dd{margin:0;color:var(--mut)}
+code{background:var(--line);padding:1px 6px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{padding:4px 10px;font-size:.85rem;border-radius:999px;box-shadow:2px 2px 0 var(--sh)}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:18px;padding:16px;box-shadow:4px 4px 0 var(--sh)}
+.q h2{font-size:1.15rem;margin:6px 0 12px}
+.tag{font-size:.8rem;font-weight:700;color:var(--pri)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}
+.opt.ok{background:var(--ok);color:#fff}.opt.bad{background:var(--bad);color:#fff}
+.exp{margin-top:10px;padding:10px;border-radius:12px;background:var(--line)}
+.fc{perspective:900px;height:210px;cursor:pointer;margin:10px 0}
+.fi{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fi{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;border:2px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--sh);font-size:1.2rem;font-weight:700}
+.front{background:var(--card)}.back{background:var(--pri);color:#fff;transform:rotateY(180deg);font-weight:600}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.big{text-align:center;font-size:3rem;margin:0}
+.vids{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line)}.vids b{display:block;margin-bottom:6px}.vid{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#ff4e45;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;box-shadow:2px 2px 0 var(--sh)}.vid:active{transform:translate(2px,2px)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#gate.hide{display:none}.gbox{width:100%;max-width:380px;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:22px;box-shadow:5px 5px 0 var(--sh);text-align:center}.gbox h2{margin:4px 0}.gbox input{display:block;width:100%;margin:8px 0;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}.lnk{background:none;border:none;box-shadow:none;color:var(--mut);text-decoration:underline;font-weight:400;font-size:.85rem;margin-top:8px}
+.hide{display:none}
+</style></head><body><div id="gate" class="hide"><div class="gbox"><p class="big">🔐</p><h2 id="gt">Create your account</h2><p id="gm" class="sub">Pick a nickname and password to save your XP.</p><input id="gn" placeholder="Nickname" maxlength="20" autocomplete="off"><input id="gp" type="password" placeholder="Password (4+ characters)" autocomplete="off"><div class="row"><button id="go" class="on">Enter 🚀</button><button id="gg">Guest</button></div><button id="rs" class="lnk hide">Forgot password? Reset account</button></div></div><div class="wrap">
+<header><h1>Math <span>Quest</span> 🧭</h1><p class="sub">Mathematics in the Modern World: Weeks 1–17 review</p>
+<div class="hud"><span class="pill">⭐ <b id="xp">0</b> XP</span><span class="pill">🔥 <b id="st">0</b> streak</span><span class="pill">🏅 Lv <b id="lv">1</b></span><span class="pill hide" id="who"></span><button id="lo" class="hide" style="padding:3px 12px;border-radius:999px">Log out</button></div>
+<div class="bar"><i id="pb"></i></div></header>
+<nav><button class="on" data-t="learn">📚 Learn</button><button data-t="quiz">🎮 Quiz</button><button data-t="cards">🃏 Cards</button></nav>
+<section id="learn" class="grid"></section>
+<section id="quiz" class="hide"><div class="chips" id="qc"></div><div id="qb"></div></section>
+<section id="cards" class="hide"><div class="chips" id="cc"></div><div id="cb"></div></section>
+</div>
+<script>
+const T=[
+{n:"Patterns in Nature",e:"🌻",c:"#ffd36e",k:[["Symmetry","Reflection, rotation or translation leaves a shape looking the same (butterfly wings, starfish)."],["Spirals & Fractals","Shells and galaxies spiral. Fractals repeat at every scale (ferns, snowflakes)."],["Tessellation","Shapes tiling a plane with no gaps, like honeycomb hexagons."],["Waves & Stripes","Repeating patterns from ripples, dunes and zebra coats."]]},
+{n:"Fibonacci & Golden Ratio",e:"🐚",c:"#ffb3a7",k:[["Fibonacci","1, 1, 2, 3, 5, 8, 13, 21… Each term is the sum of the two before it: Fₙ = Fₙ₋₁ + Fₙ₋₂."],["Golden Ratio φ","φ = (1+√5)/2 ≈ 1.618. Ratios of consecutive Fibonacci numbers approach it."],["Where it shows up","Sunflower seeds, pinecones, nautilus shells, art and architecture."]]},
+{n:"Inductive & Deductive Reasoning",e:"🕵️",c:"#b8e0ff",k:[["Inductive","Specific observations → general conclusion. Probable, not guaranteed. One counterexample breaks it."],["Deductive","General premises → specific conclusion. If premises are true and the form is valid, the conclusion is certain."],["Counterexample","A single case that proves a statement false."]]},
+{n:"Sequences & Series",e:"🪜",c:"#c6f0c2",k:[["Arithmetic","aₙ = a₁ + (n−1)d   |   Sₙ = n(a₁+aₙ)/2"],["Geometric","aₙ = a₁·rⁿ⁻¹   |   Sₙ = a₁(1−rⁿ)/(1−r)"],["Sequence vs series","Sequence is the list of terms. Series is their sum."]]},
+{n:"Polya’s Problem Solving",e:"🧩",c:"#e4c9ff",k:[["Step 1","Understand the problem."],["Step 2","Devise a plan (draw a picture, find a pattern, work backward, guess and check)."],["Step 3","Carry out the plan."],["Step 4","Look back: check and reflect on the answer."]]},
+{n:"Sampling & Sample Size",e:"🎯",c:"#ffe0a3",k:[["Random","Everyone has an equal chance of being picked."],["Systematic","Pick every kth member."],["Stratified","Split into groups (strata), then sample from each."],["Cluster","Randomly pick whole groups, then survey everyone in them."],["Convenience","Whoever is easy to reach. Biased."],["Slovin’s formula","n = N / (1 + N·e²)"]]},
+{n:"Data Collection & Presentation",e:"📊",c:"#a7f0e1",k:[["Levels (NOIR)","Nominal (labels), Ordinal (ranked), Interval (equal gaps, no true zero), Ratio (true zero)."],["Collection methods","Surveys, interviews, observation, experiments, existing records."],["Presentation","Textual, tabular or graphical (bar, line, pie, histogram)."]]},
+{n:"Probability & Statistics",e:"🎲",c:"#ffc2d9",k:[["Simple probability","P(E) = n(E) / n(S)"],["Mean · Median · Mode","Average · middle value · most frequent value."],["z-score","z = (x − μ) / σ. How many standard deviations from the mean."],["Z-table","Looks up the area under the normal curve to the left of z."]]},
+{n:"Financial Mathematics",e:"💰",c:"#d6f5a8",k:[["Simple interest","I = Prt, then A = P + I"],["Compound interest","A = P(1 + r/n)^(nt)"],["Terms","P principal, r annual rate (decimal), t years, n compounds per year."]]},
+{n:"Voting & Apportionment",e:"🗳️",c:"#c4d4ff",k:[["Plurality","Most first-place votes wins."],["Majority","More than 50% of votes."],["Borda count","Points by rank (4-3-2-1 for four choices). Highest total wins."],["Condorcet","Beats every other candidate head-to-head."],["Pairwise comparison","n(n−1)/2 matchups."],["Standard divisor","Total population ÷ number of seats."],["Methods","Hamilton, Jefferson, Webster, Huntington-Hill."]]}
+];
+const Q=[
+[0,"Honeycomb cells are hexagons that fit together with no gaps. This is…",["Fractal","Tessellation","Spiral","Wave"],1,"Tiling a plane without gaps is tessellation."],
+[0,"A fern whose leaflets look like mini-ferns shows…",["Fractals","Symmetry only","Tessellation","Stripes"],0,"Self-similarity at every scale means fractal."],
+[1,"What comes next? 1, 1, 2, 3, 5, 8, 13, …",["18","20","21","26"],2,"8 + 13 = 21."],
+[1,"The golden ratio φ is about…",["1.414","1.618","2.718","3.141"],1,"φ = (1+√5)/2 ≈ 1.618."],
+[2,"“Every swan I’ve seen is white, so all swans are white.” This is…",["Deductive","Inductive","A theorem","Valid for sure"],1,"Specific observations to a general claim is inductive."],
+[2,"All mammals breathe. Whales are mammals. So whales breathe. This is…",["Inductive","Deductive","A counterexample","A guess"],1,"General premises to a specific certain conclusion."],
+[3,"Arithmetic sequence 3, 7, 11, … What is a₁₀?",["35","39","43","47"],1,"a₁₀ = 3 + 9(4) = 39."],
+[3,"Find 1 + 2 + 3 + … + 100.",["5000","5050","5100","10100"],1,"S = 100(1+100)/2 = 5050."],
+[3,"Geometric sequence 2, 6, 18, … What is a₅?",["54","108","162","486"],2,"a₅ = 2·3⁴ = 162."],
+[4,"What is the LAST step in Polya’s method?",["Understand","Devise a plan","Carry out","Look back"],3,"Understand → Plan → Carry out → Look back."],
+[4,"Drawing a diagram and working backward belong to which step?",["Understand","Devise a plan","Carry out","Look back"],1,"They are strategies for devising a plan."],
+[5,"Splitting a school into grade levels, then randomly picking students from each level is…",["Cluster","Systematic","Stratified","Convenience"],2,"Groups first, then sample from every group: stratified."],
+[5,"Slovin’s formula with N = 1000 and e = 0.05 gives n ≈",["200","286","333","400"],1,"1000 / (1 + 1000·0.0025) = 1000/3.5 ≈ 286."],
+[5,"Surveying only whoever is nearby is…",["Random","Stratified","Convenience","Cluster"],2,"Easy to reach means convenience sampling, which is often biased."],
+[6,"Temperature in °C is what level of measurement?",["Nominal","Ordinal","Interval","Ratio"],2,"Equal gaps but no true zero: interval."],
+[6,"Ranking movies from 1st to 5th is…",["Nominal","Ordinal","Interval","Ratio"],1,"Order matters but the gaps are unknown: ordinal."],
+[7,"Probability of rolling an even number on a fair die?",["1/6","1/3","1/2","2/3"],2,"3 evens out of 6 outcomes."],
+[7,"Median of 3, 9, 5, 1, 7?",["3","5","7","5.5"],1,"Sorted: 1, 3, 5, 7, 9. The middle is 5."],
+[7,"z-score for x = 85, μ = 70, σ = 5?",["1","2","3","15"],2,"(85−70)/5 = 3."],
+[8,"Simple interest on ₱5,000 at 4% for 3 years?",["₱200","₱600","₱650","₱5,600"],1,"I = 5000(0.04)(3) = 600."],
+[8,"₱1,000 at 10% compounded annually for 2 years?",["₱1,200","₱1,210","₱1,100","₱1,220"],1,"1000(1.1)² = 1210."],
+[9,"With 120 voters, how many votes are needed for a majority?",["60","61","40","80"],1,"More than 50% means at least 61."],
+[9,"Pairwise comparison with 4 candidates needs how many matchups?",["4","6","8","12"],1,"4·3/2 = 6."],
+[9,"Population 10,000 and 50 seats. The standard divisor is…",["50","200","500","5000"],1,"10,000 ÷ 50 = 200."],
+[9,"A candidate who wins every head-to-head matchup is the…",["Borda winner","Plurality winner","Condorcet winner","Hamilton winner"],2,"That is the definition of a Condorcet winner."]
+];
+const $=s=>document.querySelector(s);let xp=0,st=0,best=0,cur=null,pool=[],qi=0,done=0,right=0,fcT=-1,fcI=0,fcL=[];
+function hud(){save();$("#xp").textContent=xp;$("#st").textContent=st;$("#lv").textContent=1+Math.floor(xp/100);$("#pb").style.width=(xp%100)+"%"}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x==b));["learn","quiz","cards"].forEach(i=>$("#"+i).classList.toggle("hide",i!=b.dataset.t))});
+const V=[["patterns in nature mathematics","fractals explained"],["fibonacci sequence golden ratio","golden ratio explained"],["inductive vs deductive reasoning","counterexample logic math"],["arithmetic and geometric sequences and series","sum of arithmetic series"],["polya four steps problem solving","problem solving strategies math"],["types of sampling methods","slovin formula sample size"],["levels of measurement nominal ordinal interval ratio","data presentation textual tabular graphical"],["simple probability basics","z-score and z-table explained"],["simple and compound interest","compound interest formula"],["voting methods plurality borda condorcet","apportionment hamilton jefferson webster"]];
+$("#learn").innerHTML=T.map((t,ti)=>`<div class="topic"><h3><span class="e" style="background:${t.c}">${t.e}</span>${t.n}</h3><dl>${t.k.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join("")}</dl><div class="vids"><b>▶️ Watch &amp; learn</b>${V[ti].map(q=>`<a class="vid" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">${q}</a>`).join("")}</div></div>`).join("");
+function chips(el,fn){const h=document.createElement("div");$(el).innerHTML="";const all=["All",...T.map(t=>t.e+" "+t.n)];all.forEach((n,i)=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{[...$(el).children].forEach(c=>c.classList.remove("on"));b.classList.add("on");fn(i-1)};if(!i)b.classList.add("on");$(el).appendChild(b)})}
+function sh(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+function startQ(t){pool=sh(Q.filter(q=>t<0||q[0]==t));qi=0;done=0;right=0;showQ()}
+function showQ(){const b=$("#qb");if(qi>=pool.length){const p=Math.round(100*right/pool.length);b.innerHTML=`<div class="q"><p class="big">${p>=80?"🏆":p>=50?"💪":"📖"}</p><h2 style="text-align:center">${right}/${pool.length} correct (${p}%)</h2><p style="text-align:center;color:var(--mut)">${p>=80?"Boss level unlocked. Nice!":"Review the Learn tab and try again."}</p><div class="row"><button id="again">Play again 🔁</button></div></div>`;$("#again").onclick=()=>startQ(cur);return}
+const q=pool[qi];b.innerHTML=`<div class="q"><span class="tag">${T[q[0]].e} ${T[q[0]].n} · Q${qi+1}/${pool.length}</span><h2>${q[1]}</h2>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div></div>`;
+b.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{const i=+o.dataset.i,ok=i==q[3];b.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j==q[3])x.classList.add("ok")});if(ok){right++;st++;xp+=10+Math.min(st,5)*2}else{o.classList.add("bad");st=0}hud();
+$("#fb").innerHTML=`<div class="exp">${ok?"✅ Correct! ":"❌ Not quite. "}${q[4]}</div><div class="row" style="margin-top:10px"><button id="nx">${qi+1<pool.length?"Next ➡️":"Finish 🏁"}</button></div>`;$("#nx").onclick=()=>{qi++;showQ()}})}
+function startC(t){fcL=sh(T.flatMap((x,i)=>(t<0||t==i)?x.k.map(k=>[x.n,k[0],k[1]]):[]));fcI=0;showC()}
+function showC(){const c=fcL[fcI];$("#cb").innerHTML=`<div class="fc" id="fc"><div class="fi"><div class="face front"><div><small style="color:var(--mut)">${c[0]}</small><br>${c[1]}<br><small style="color:var(--mut)">tap to flip 👆</small></div></div><div class="face back">${c[2]}</div></div></div><p style="text-align:center;color:var(--mut)">${fcI+1} / ${fcL.length}</p><div class="row"><button id="pv">⬅️ Prev</button><button id="sf">🔀 Shuffle</button><button id="nc">Next ➡️</button></div>`;
+$("#fc").onclick=()=>$("#fc").classList.toggle("flip");$("#pv").onclick=()=>{fcI=(fcI-1+fcL.length)%fcL.length;showC()};$("#nc").onclick=()=>{fcI=(fcI+1)%fcL.length;showC();xp+=1;hud()};$("#sf").onclick=()=>{fcL=sh(fcL);fcI=0;showC()}}
+chips("#qc",t=>{cur=t;startQ(t)});chips("#cc",startC);cur=-1;startQ(-1);startC(-1);hud();
+let ref=null,prof=null,tm=0;
+async function H(p,s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function save(){if(!ref||!prof)return;clearTimeout(tm);tm=setTimeout(()=>{prof.xp=xp;prof.best=Math.max(prof.best||0,st);ref.set(prof).catch(()=>{})},700)}
+function enter(p){prof=p;xp=p.xp||0;st=0;$("#gate").classList.add("hide");$("#who").textContent="👤 "+p.nick;$("#who").classList.remove("hide");$("#lo").classList.remove("hide");hud()}
+$("#lo").onclick=()=>location.reload();
+(async()=>{const gm=$("#gm"),gn=$("#gn");$("#gate").classList.remove("hide");let db=null,id=null,snap=null,login=false;
+try{if(window.claude){db=await claude.use("db");const u=await claude.use("user");id=u&&await u.id()}}catch(e){}
+$("#gg").onclick=()=>{ref=null;enter({nick:"Guest",xp:0})};
+if(db&&id){ref=db.collection("data/users/"+id).doc("profile");try{snap=await ref.get()}catch(e){}
+if(snap&&snap.exists&&snap.data().hash){login=true;gn.value=snap.data().nick;gn.disabled=true;$("#gt").textContent="Welcome back!";gm.textContent="Enter your password to continue.";$("#rs").classList.remove("hide")}}
+else{gm.textContent="Sign in to claude.ai to save progress. You can still play as a guest.";$("#go").classList.add("hide")}
+$("#rs").onclick=async()=>{try{await ref.set({});location.reload()}catch(e){gm.textContent="Couldn’t reset right now."}};
+$("#go").onclick=async()=>{const pw=$("#gp").value;if(pw.length<4){gm.textContent="Password needs 4+ characters.";return}
+try{if(login){const p=snap.data();if(await H(pw,p.salt)===p.hash)enter({...p});else gm.textContent="Wrong password 🙈"}
+else{const salt=crypto.randomUUID(),p={nick:gn.value.trim()||"Player",salt,hash:await H(pw,salt),xp:0,best:0};try{await ref.set(p)}catch(e){ref=null}enter(p);if(!ref)alert&&0}}catch(e){gm.textContent="Something went wrong. Try Guest mode."}}})();
+</script></body></html>
