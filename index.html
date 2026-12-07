@@ -108,75 +108,131 @@ function chips(el,fn){const h=document.createElement("div");$(el).innerHTML="";c
 function sh(a){return a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
 function ri(a,b){return Math.floor(Math.random()*(b-a+1))+a}
 function makeQ(topic,question,options,answer,explain){
- const opts=sh(options.map((v,i)=>({v:String(v),correct:i===answer})));
+ const correctValue=String(options[answer]),unique=[],seen=new Set();
+ for(const value of options){const v=String(value);if(!seen.has(v)){seen.add(v);unique.push(v);}}
+ let filler=1;
+ while(unique.length<4){const v=`Other option ${filler++}`;if(!seen.has(v)){seen.add(v);unique.push(v);}}
+ const opts=sh(unique.map(v=>({v,correct:v===correctValue})));
  return [topic,question,opts.map(x=>x.v),opts.findIndex(x=>x.correct),explain]
 }
 function numQ(topic,question,answer,explain,wrong){
- return makeQ(topic,question,[answer,...wrong],0,explain)
+ const clean=[],seen=new Set([String(answer)]);
+ for(const value of (wrong||[])){const key=String(value);if(!seen.has(key)){seen.add(key);clean.push(value);}}
+ let offset=1;
+ while(clean.length<3){const candidate=typeof answer==="number"?answer+offset:String(answer)+" ("+(offset+1)+")";if(!seen.has(String(candidate))){seen.add(String(candidate));clean.push(candidate);}offset++;}
+ return makeQ(topic,question,[answer,...clean.slice(0,3)],0,explain)
 }
 function generateQ(t){
  const hard=difficulty==="hard",easy=difficulty==="easy";
+ const pick=a=>a[ri(0,a.length-1)];
  switch(t){
  case 0:{
-  const a=[
-   ["A shape that can be divided into matching halves demonstrates…",["Symmetry","Probability","Apportionment","Interest"],0,"Symmetry means matching parts across a line or around a point."],
-   ["A pattern that repeats at smaller and smaller scales is a…",["Fractal","Sample","Series","Histogram"],0,"Fractals show self-similarity at different scales."],
-   ["Shapes covering a flat surface without gaps or overlaps form a…",["Tessellation","Spiral","Z-score","Sequence"],0,"Tessellations tile a plane without gaps or overlaps."],
-   ["Which is an example of a spiral pattern in nature?",["A snail shell","A bar graph","A checkerboard","A thermometer"],0,"Many shells and natural growth patterns display spirals."]
-  ][ri(0,3)];return makeQ(t,a[0],a[1],a[2],a[3])
+  const data=[
+   ["Symmetry",["butterfly wings","a snowflake","a human face","a leaf"],"matching parts across a line or around a center"],
+   ["Fractal",["a fern","Romanesco broccoli","a branching tree","a snowflake"],"a pattern that repeats at smaller scales"],
+   ["Tessellation",["a honeycomb","a tiled floor","hexagonal pavement","repeating wall tiles"],"shapes covering a surface without gaps or overlaps"],
+   ["Spiral",["a nautilus shell","a hurricane cloud band","a curled fern"],"a curve winding around a center"],
+   ["Wave pattern",["ripples in a pond","ocean swells","sound waves","sand dunes"],"a repeating rise-and-fall pattern"]
+  ];
+  let [answer,examples,why]=pick(data),ex=pick(examples),opts=["Symmetry","Fractal","Tessellation","Spiral","Wave pattern"].filter(x=>x!==answer);
+  return makeQ(t,`Which pattern is illustrated by ${ex}?`,[answer,...sh(opts).slice(0,3)],0,`${ex} illustrates ${answer.toLowerCase()}: ${why}.`);
  }
- case 1:
-  if(ri(0,1)===0){let a=ri(1,hard?30:10),b=ri(1,hard?30:10),v=a+b;return numQ(t,`In a Fibonacci-style sequence, the previous terms are ${a} and ${b}. What is next?`,v,`${a} + ${b} = ${v}.`,[v+1,Math.max(0,v-2),v+3])}
-  return makeQ(t,"The approximate value of the golden ratio φ is…",["1.414","1.618","2.718","3.142"],1,"φ = (1 + √5) / 2 ≈ 1.618.")
- case 2:
-  return ri(0,1) ? makeQ(t,"A conclusion drawn from general premises using a valid logical form is…",["Deductive reasoning","Inductive reasoning","Convenience sampling","A counterexample"],0,"Deductive reasoning moves from general premises to a specific conclusion.") : makeQ(t,"After observing many examples, you form a general rule. This is…",["Inductive reasoning","Deductive reasoning","A proof by definition","A census"],0,"Inductive reasoning moves from specific observations to a general conclusion.")
+ case 1:{
+  let a=ri(1,hard?100:30),b=ri(1,hard?100:30),v=a+b;
+  if(ri(0,3)!==0)return numQ(t,`A Fibonacci-style sequence has consecutive terms ${a} and ${b}. What is the next term?`,v,`Add the previous two terms: ${a} + ${b} = ${v}.`,[v+1,v-1,v+3]);
+  return makeQ(t,"What is the approximate value of the golden ratio φ?",["1.414","1.618","2.718","3.142"],1,"φ = (1 + √5) / 2 ≈ 1.618.");
+ }
+ case 2:{
+  const examples=[
+   ["You observe that five buses arrived late and conclude that the route is usually late.","Inductive reasoning","A general conclusion is formed from specific observations."],
+   ["All squares have four sides. This shape is a square, so it has four sides.","Deductive reasoning","The conclusion follows from a general rule and a specific case."],
+   ["Several metal rods expand when heated, so you predict all metals expand when heated.","Inductive reasoning","This generalizes from observed examples."],
+   ["All registered students have an ID. Mia is registered, so Mia has an ID.","Deductive reasoning","The conclusion follows logically from the premises."],
+   ["A claim says every prime number is odd. The number 2 disproves it.","Counterexample","One valid case contradicts a universal claim."],
+   ["You see three white swans and conclude all swans are white.","Inductive reasoning","Specific examples are used to form a broad conclusion."]
+  ];
+  let [q,a,why]=pick(examples),opts=["Inductive reasoning","Deductive reasoning","Counterexample","A statistical sample"];
+  return makeQ(t,q,opts,opts.indexOf(a),why);
+ }
  case 3:{
   let type=ri(0,2);
-  if(type===0){let a=ri(1,12),d=ri(2,hard?15:6),k=ri(4,hard?20:10),v=a+(k-1)*d;return numQ(t,`An arithmetic sequence starts at ${a} and has common difference ${d}. Find a${k}.`,v,`aₙ = a₁ + (n−1)d = ${a} + (${k}−1)(${d}) = ${v}.`,[v+d,v-d,v+2])}
-  if(type===1){let a=ri(1,5),r=ri(2,3),k=ri(3,hard?8:5),v=a*r**(k-1);return numQ(t,`A geometric sequence starts at ${a} with common ratio ${r}. Find a${k}.`,v,`aₙ = a₁rⁿ⁻¹ = ${a} × ${r}^${k-1} = ${v}.`,[v+r,v-r,v+a])}
-  let n=ri(5,hard?100:30),v=n*(n+1)/2;return numQ(t,`Find 1 + 2 + 3 + … + ${n}.`,v,`S = n(n+1)/2 = ${n}(${n+1})/2 = ${v}.`,[v+n,v-1,v+10])
+  if(type===0){let a=ri(1,30),d=ri(1,hard?30:12),k=ri(4,hard?40:15),v=a+(k-1)*d;return numQ(t,`An arithmetic sequence starts at ${a} and has common difference ${d}. Find term ${k}.`,v,`aₙ = a₁ + (n−1)d = ${a} + (${k}−1)(${d}) = ${v}.`,[v+d,v-d,v+2*d]);}
+  if(type===1){let a=ri(1,8),r=ri(2,hard?5:3),k=ri(3,hard?9:6),v=a*r**(k-1);return numQ(t,`A geometric sequence starts at ${a} with ratio ${r}. Find term ${k}.`,v,`aₙ = a₁rⁿ⁻¹ = ${a} × ${r}^${k-1} = ${v}.`,[v+r,v-r,v+a]);}
+  let n=ri(5,hard?150:40),v=n*(n+1)/2;return numQ(t,`Find the sum of the first ${n} positive integers.`,v,`S = n(n+1)/2 = ${n}(${n+1})/2 = ${v}.`,[v+n,v-1,v+10]);
  }
  case 4:{
-  let x=ri(0,2),qs=["In Polya’s method, what comes after understanding the problem?","Which Polya step involves checking whether your answer makes sense?","Choosing a diagram or working backward belongs to which step?"];
-  let ans=[1,3,1][x],opts=["Understand the problem","Devise a plan","Carry out the plan","Look back"];
-  return makeQ(t,qs[x],opts,ans,["The sequence begins: understand, devise a plan, carry it out, then look back.","Looking back means checking and reflecting on the result.","Drawing a diagram and working backward are planning strategies."][x])
+  const actions=[
+   ["Rereading the question and listing what is given","Understand the problem"],
+   ["Choosing to draw a diagram or make a table","Devise a plan"],
+   ["Performing calculations using the chosen strategy","Carry out the plan"],
+   ["Substituting the answer back to check it","Look back"],
+   ["Trying a simpler related problem first","Devise a plan"],
+   ["Checking whether the result answers the original question","Look back"]
+  ];
+  let [action,a]=pick(actions),opts=["Understand the problem","Devise a plan","Carry out the plan","Look back"];
+  return makeQ(t,`In Polya’s method, which step includes this action: ${action}?`,opts,opts.indexOf(a),`${action} belongs to the “${a}” step.`);
  }
- case 5:
-  if(ri(0,1)===0){let N=ri(200,hard?10000:2000),e=easy?.05:hard?.02:.04,v=Math.round(N/(1+N*e*e));return numQ(t,`Using Slovin’s formula, estimate n for N = ${N} and e = ${e}.`,v,`n = N / (1 + Ne²) = ${N} / (1 + ${N}(${e})²) ≈ ${v}.`,[v+ri(5,20),Math.max(1,v-ri(5,20)),Math.round(N*e)])}
-  return makeQ(t,"A researcher randomly selects entire classrooms and surveys everyone in them. This is…",["Cluster sampling","Stratified sampling","Systematic sampling","Convenience sampling"],0,"Cluster sampling selects whole groups; stratified sampling samples from every subgroup.")
+ case 5:{
+  if(ri(0,2)===0){let N=ri(150,hard?50000:5000),e=easy?.05:hard?.02:.04,v=Math.round(N/(1+N*e*e));return numQ(t,`Using Slovin’s formula, estimate n for N = ${N} and e = ${e}.`,v,`n = N / (1 + Ne²) = ${N} / (1 + ${N}(${e})²) ≈ ${v}.`,[v+ri(3,20),Math.max(1,v-ri(3,20)),Math.max(1,Math.round(N*e))]);}
+  const methods=[
+   ["A researcher selects every 10th name on a list.","Systematic sampling","A fixed interval is used."],
+   ["A researcher samples students from every year level.","Stratified sampling","Samples are taken from each subgroup."],
+   ["A researcher randomly selects classrooms and surveys everyone in them.","Cluster sampling","Whole groups are selected."],
+   ["A researcher surveys people nearby.","Convenience sampling","Participants are easy to reach."],
+   ["Names are drawn by lottery, giving everyone an equal chance.","Simple random sampling","Every member has an equal chance of selection."]
+  ];
+  let [q,a,why]=pick(methods),opts=["Simple random sampling","Systematic sampling","Stratified sampling","Cluster sampling","Convenience sampling"];
+  return makeQ(t,q,opts,opts.indexOf(a),why);
+ }
  case 6:{
-  let x=ri(0,3),qs=["Blood type (A, B, AB, O) is which measurement level?","A ranking of contestants is…","Temperature measured in Celsius is…","Weight measured in kilograms is…"];
-  let ex=["Blood types are categories with no inherent order: nominal.","Rankings have order, but differences between ranks are not measured: ordinal.","Celsius has equal intervals but no true zero: interval.","Weight has a meaningful zero, so it is ratio-level data."];
-  return makeQ(t,qs[x],["Nominal","Ordinal","Interval","Ratio"],x,ex[x])
+  const data=[
+   ["blood type (A, B, AB, O)","Nominal","Categories without a natural order."],
+   ["a class ranking from 1st to 10th","Ordinal","The values have order, but rank gaps are not measured."],
+   ["temperature in degrees Celsius","Interval","Equal intervals but no true zero."],
+   ["a person's mass in kilograms","Ratio","There is a meaningful zero."],
+   ["student ID numbers","Nominal","Numbers are labels, not quantities."],
+   ["satisfaction ratings: poor, fair, good, excellent","Ordinal","The categories have a natural order."],
+   ["calendar years","Interval","Differences are meaningful, but zero is arbitrary."],
+   ["time taken to finish a test","Ratio","Zero means no elapsed time."]
+  ];
+  let [example,a,why]=pick(data),opts=["Nominal","Ordinal","Interval","Ratio"];
+  return makeQ(t,`What is the level of measurement for ${example}?`,opts,opts.indexOf(a),why);
  }
  case 7:{
-  let type=ri(0,2);
-  if(type===0){let sides=easy?6:ri(6,20),f=ri(1,sides-1);return makeQ(t,`A fair ${sides}-sided die is rolled. What is the probability of one of ${f} favorable faces?`,[`${f}/${sides}`,`${f+1}/${sides}`,`${f}/${sides+1}`,`1/${sides}`],0,`Probability = favorable outcomes / total outcomes = ${f}/${sides}.`)}
-  if(type===1){let mu=ri(40,80),sd=ri(2,10),z=ri(-3,3)||2,x=mu+z*sd;return numQ(t,`Find the z-score when x = ${x}, μ = ${mu}, and σ = ${sd}.`,z,`z = (x − μ) / σ = (${x} − ${mu}) / ${sd} = ${z}.`,[z+1,z-1,z+2])}
-  let arr=Array.from({length:5},()=>ri(1,100)).sort((a,b)=>a-b),v=arr[2];return numQ(t,`Find the median of ${arr.join(", ")}.`,v,`The middle value of the sorted list is ${v}.`,[arr[1],arr[3],v+1])
+  let type=ri(0,3);
+  if(type===0){let sides=easy?6:ri(6,30),f=ri(1,sides-1);return makeQ(t,`A fair ${sides}-sided die has ${f} favorable face(s). What is the probability?`,[`${f}/${sides}`,`${f+1}/${sides}`,`${f}/${sides+1}`,`3/4`],0,`P(E) = favorable outcomes / total outcomes = ${f}/${sides}.`);}
+  if(type===1){let mu=ri(35,100),sd=ri(2,15),z=ri(-4,4)||2,x=mu+z*sd;return numQ(t,`Find the z-score when x = ${x}, μ = ${mu}, and σ = ${sd}.`,z,`z = (x − μ) / σ = (${x} − ${mu}) / ${sd} = ${z}.`,[z+1,z-1,z+2]);}
+  if(type===2){let arr=Array.from({length:5},()=>ri(1,100)).sort((a,b)=>a-b),v=arr[2];return numQ(t,`Find the median of ${arr.join(", ")}.`,v,`The middle value of the sorted list is ${v}.`,[arr[1],arr[3],v+1]);}
+  let a=ri(2,20),b=ri(2,20),v=a+b;return makeQ(t,`A bag has ${a} red and ${b} blue counters. What is P(red)?`,[`${a}/${v}`,`${b}/${v}`,`${a+1}/${v}`,`1/${v}`],0,`There are ${a} red counters out of ${v} total.`);
  }
  case 8:{
-  let P=ri(1000,hard?50000:10000),r=ri(2,hard?20:10),n=ri(1,hard?8:3);
-  if(ri(0,1)===0){let v=Math.round(P*r/100*n);return numQ(t,`Find the simple interest on ₱${P.toLocaleString()} at ${r}% for ${n} year(s).`,v,`I = Prt = ${P} × ${r/100} × ${n} = ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+v])}
-  let v=Math.round(P*(1+r/100)**n);return numQ(t,`₱${P.toLocaleString()} is compounded annually at ${r}% for ${n} year(s). Find the final amount.`,v,`A = P(1 + r)ⁿ = ${P}(1 + ${r/100})^${n} ≈ ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+Math.round(P*r/100*n)])
+  let P=ri(1000,hard?100000:20000),r=ri(2,hard?20:10),n=ri(1,hard?10:4);
+  if(ri(0,2)!==0){let v=Math.round(P*r/100*n);return numQ(t,`Find simple interest on ₱${P.toLocaleString()} at ${r}% for ${n} year(s).`,v,`I = Prt = ${P} × ${r/100} × ${n} = ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+v]);}
+  let m=pick([1,2,4,12]),v=Math.round(P*(1+r/(100*m))**(m*n));return numQ(t,`₱${P.toLocaleString()} is invested at ${r}% compounded ${m===1?"annually":m===2?"semiannually":m===4?"quarterly":"monthly"} for ${n} year(s). Find the final amount.`,v,`A = P(1 + r/m)^(mt) ≈ ₱${v.toLocaleString()}.`,[v+100,Math.max(1,v-100),P+Math.round(P*r/100*n)]);
  }
  case 9:{
-  let type=ri(0,2);
-  if(type===0){let v=ri(20,200)*2+1,a=Math.floor(v/2)+1;return numQ(t,`There are ${v} voters. What is the minimum number needed for a majority?`,a,`A majority is more than half: at least ${a} votes.`,[a-1,Math.floor(v/2),a+2])}
-  if(type===1){let c=ri(3,hard?15:9),v=c*(c-1)/2;return numQ(t,`How many pairwise matchups are needed for ${c} candidates?`,v,`Number of pairs = n(n−1)/2 = ${c}(${c-1})/2 = ${v}.`,[c*(c-1),c*2,v+c])}
-  return makeQ(t,"A candidate who defeats every other candidate in one-on-one comparisons is called the…",["Condorcet winner","Plurality winner","Borda winner","Hamilton winner"],0,"The Condorcet winner defeats each other candidate in pairwise comparisons.")
+  let type=ri(0,4);
+  if(type===0){let voters=ri(20,200)*2+1,need=Math.floor(voters/2)+1;return numQ(t,`There are ${voters} voters. What is the minimum majority?`,need,`A majority is more than half, so at least ${need} votes are needed.`,[need-1,Math.floor(voters/2),need+2]);}
+  if(type===1){let c=ri(3,hard?25:12),v=c*(c-1)/2;return numQ(t,`How many pairwise matchups are needed for ${c} candidates?`,v,`n(n−1)/2 = ${c}(${c}−1)/2 = ${v}.`,[c*(c-1),c*2,v+c]);}
+  if(type===2){let pop=ri(10000,1000000),seats=ri(5,100),v=pop/seats;return numQ(t,`A region has population ${pop} and ${seats} seats. Find the standard divisor.`,v,`Standard divisor = population ÷ seats = ${pop} ÷ ${seats} = ${v}.`,[v+1,Math.max(1,v-1),v*2]);}
+  if(type===3){let names=["Ari","Bea","Cal","Dee"],votes=names.map(()=>ri(10,80)),w=votes.indexOf(Math.max(...votes));return makeQ(t,`Plurality vote totals are ${names.map((x,i)=>`${x}: ${votes[i]}`).join(", ")}. Who wins?`,names,w,`Plurality winner is the candidate with the most first-place votes: ${names[w]}.`);}
+  return makeQ(t,"Which voting method assigns points based on each candidate’s rank?",["Borda count","Plurality","Majority rule","Pairwise comparison"],0,"Borda count assigns points according to rank.");
  }
+ default:return generateQ(0);
  }
 }
 function nextGenerated(){
  let t=cur<0?ri(0,T.length-1):cur,q,key,tries=0;
- do{q=generateQ(t);key=q[0]+"|"+q[1]+"|"+q[2].join("|");tries++}while(seenQuestions.has(key)&&tries<100);
+ do{q=generateQ(t);key=q[0]+"|"+q[1].trim().toLowerCase();tries++}while(seenQuestions.has(key)&&tries<5000);
+ if(seenQuestions.has(key))return null;
  seenQuestions.add(key);return q
 }
 function startQ(t){cur=t;qi=0;done=0;right=0;quizTotal=0;seenQuestions=new Set();pool=[];showQ()}
 function showQ(){
- const b=$("#qb"),q=nextGenerated(),num=qi+1;pool.push(q);
- b.innerHTML=`<div class="q"><span class="tag">${T[q[0]].e} ${T[q[0]].n} · ${difficulty.toUpperCase()} · Q${num} · ∞</span><h2>${q[1]}</h2>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div></div>`;
+ const b=$("#qb"),q=nextGenerated(),num=qi+1;
+ if(!q){b.innerHTML=`<div class="q"><h2>No more unique questions available</h2><p>This topic has run out of unique questions for this quiz. Choose another topic or difficulty to continue.</p><div class="row"><button id="changeTopic">Choose another topic</button><button id="restartQuiz">Restart quiz</button></div></div>`;$("#changeTopic").onclick=()=>{$("#qc").scrollIntoView({behavior:"smooth"})};$("#restartQuiz").onclick=()=>startQ(cur);return;}
+ pool.push(q);
+ b.innerHTML=`<div class="q"><span class="tag">${T[q[0]].e} ${T[q[0]].n} · ${difficulty.toUpperCase()} · Q${num} · Generated</span><h2>${q[1]}</h2>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}<div id="fb"></div></div>`;
  b.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{
   const i=+o.dataset.i,ok=i==q[3];
   b.querySelectorAll(".opt").forEach((x,j)=>{x.disabled=true;if(j==q[3])x.classList.add("ok")});
