@@ -44,7 +44,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px;font-family:ui-mon
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .big{text-align:center;font-size:3rem;margin:0}
 .vids{margin-top:12px;padding-top:10px;border-top:2px dashed var(--line)}.vids b{display:block;margin-bottom:6px}.vid{display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#ff4e45;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;box-shadow:2px 2px 0 var(--sh)}.vid:active{transform:translate(2px,2px)}
-#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#gate.hide{display:none}.gbox .tabs{margin:8px 0}.gbox .tabs button{flex:1}.gbox .err{color:var(--bad);font-weight:700}.gbox{width:100%;max-width:380px;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:22px;box-shadow:5px 5px 0 var(--sh);text-align:center}.gbox h2{margin:4px 0}.gbox input{display:block;width:100%;margin:8px 0;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}.lnk{background:none;border:none;box-shadow:none;color:var(--mut);text-decoration:underline;font-weight:400;font-size:.85rem;margin-top:8px}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}#gate.hide{display:none}.gbox .tabs{margin:8px 0}.gbox .tabs button{flex:1}.gbox input.hide{display:none}.gbox .err{color:var(--bad);font-weight:700}.gbox{width:100%;max-width:380px;background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:22px;box-shadow:5px 5px 0 var(--sh);text-align:center}.gbox h2{margin:4px 0}.gbox input{display:block;width:100%;margin:8px 0;padding:11px 12px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:12px}.lnk{background:none;border:none;box-shadow:none;color:var(--mut);text-decoration:underline;font-weight:400;font-size:.85rem;margin-top:8px}
 .hide{display:none}
 </style></head><body><div id="gate" class="hide"><div class="gbox"><p class="big">🔐</p><h2 id="gt">Welcome to Math Quest</h2><div class="row tabs"><button id="tl" class="on">Log in</button><button id="ts">Sign up</button></div><p id="gm" class="sub">Log in to continue your progress.</p><input id="gn" class="hide" placeholder="Nickname" maxlength="20" autocomplete="nickname"><input id="ge" type="email" placeholder="Email" autocomplete="email"><input id="gp" type="password" placeholder="Password (6+ characters)" autocomplete="current-password"><input id="gp2" class="hide" type="password" placeholder="Confirm password" autocomplete="new-password"><div class="row"><button id="go" class="on">Log in 🚀</button><button id="gg">Guest</button></div><p class="sub" style="font-size:.78rem;margin:10px 0 0">Your progress is saved to your account online.</p></div></div><div class="wrap">
 <header><h1>Math <span>Quest</span> 🧭</h1><p class="sub">Mathematics in the Modern World: Weeks 1–17 review</p>
@@ -114,11 +114,11 @@ $("#fc").onclick=()=>$("#fc").classList.toggle("flip");$("#pv").onclick=()=>{fcI
 chips("#qc",t=>{cur=t;startQ(t)});chips("#cc",startC);let prof=null,tm=0;cur=-1;startQ(-1);startC(-1);hud();
 async function H(p,s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const SB=supabase.createClient("https://tirtxvubcbuztcbqchxs.supabase.co","sb_publishable_kzpuNklWnwyaIIPFc1uU-g_LAG6MGAF");
-async function loadProfile(user){let {data}=await SB.from("profiles").select("*").eq("id",user.id).maybeSingle();
+async function loadProfile(user){let q=await SB.from("profiles").select("*").eq("id",user.id).maybeSingle();if(q.error)throw q.error;let data=q.data;
 if(!data){const nick=(user.user_metadata&&user.user_metadata.nick)||user.email.split("@")[0];
 let r=await SB.from("profiles").insert({id:user.id,nick,xp:0,best:0}).select().single();
-if(r.error)r=await SB.from("profiles").insert({id:user.id,nick:nick+Math.floor(Math.random()*1000),xp:0,best:0}).select().single();
-data=r.data}if(!data)throw new Error("no profile");return data}
+if(r.error&&r.error.code=="23505")r=await SB.from("profiles").insert({id:user.id,nick:nick+Math.floor(Math.random()*1000),xp:0,best:0}).select().single();
+if(r.error)throw r.error;data=r.data}return data}
 function save(){if(!prof||prof.guest)return;clearTimeout(tm);tm=setTimeout(()=>{prof.xp=xp;prof.best=Math.max(prof.best||0,st);SB.from("profiles").update({xp:prof.xp,best:prof.best}).eq("id",prof.id).then(()=>{})},600)}
 function enter(p){prof=p;xp=p.xp||0;st=0;$("#gate").classList.add("hide");$("#who").textContent="👤 "+p.nick;$("#who").classList.remove("hide");$("#lo").classList.remove("hide");hud()}
 $("#lo").onclick=async()=>{try{await SB.auth.signOut()}catch(e){}location.reload()};
@@ -134,7 +134,7 @@ try{if(mode=="login"){const {data,error}=await SB.auth.signInWithPassword({email
 else{if(!nick)return err("Enter a nickname.");if(pw!==$("#gp2").value)return err("Passwords don’t match.");
 const {data,error}=await SB.auth.signUp({email,password:pw,options:{data:{nick}}});if(error)return err(error.message);
 if(data.session)enter(await loadProfile(data.user));else{setMode("login");gm.textContent="Account created! Check your email to confirm, then log in."}}}
-catch(e){err("Something went wrong. Try again or use Guest.")}finally{$("#go").disabled=false}};
+catch(e){err("Error: "+((e&&e.message)||e))}finally{$("#go").disabled=false}};
 ["gn","ge","gp","gp2"].forEach(i=>$("#"+i).addEventListener("keydown",e=>{if(e.key=="Enter")$("#go").click()}));
 $("#gate").classList.remove("hide");
 try{const {data}=await SB.auth.getSession();if(data.session)enter(await loadProfile(data.session.user))}catch(e){}
